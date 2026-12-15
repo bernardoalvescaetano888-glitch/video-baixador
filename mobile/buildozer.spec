@@ -16,7 +16,7 @@ android.build_tools = 35.0.0
 android.archs = arm64-v8a
 android.accept_sdk_license = True
 android.allow_backup = True
-p4a.branch = master
+p4a.branch = develop
 
 [buildozer]
 log_level = 2
