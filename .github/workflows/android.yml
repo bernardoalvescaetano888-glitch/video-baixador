@@ -28,7 +28,7 @@ jobs:
       - name: Dependências do sistema
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool \
+          sudo apt-get install -y git zip unzip autoconf automake libtool libltdl-dev \
             pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake \
             libffi-dev libssl-dev
 
