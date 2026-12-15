@@ -1,0 +1,11 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+bin/
+build/
+dist/
+*.spec
+downloads/
+.vscode/
+.idea/

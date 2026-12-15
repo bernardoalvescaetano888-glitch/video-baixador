@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Video Baixador
+Comment=Baixe vídeos em MP4 ou áudios em MP3
+Exec=@EXEC@
+Icon=video-baixador
+Terminal=false
+Categories=AudioVideo;Video;Network;
+Keywords=video;download;yt-dlp;mp3;mp4;
