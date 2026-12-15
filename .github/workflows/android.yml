@@ -14,6 +14,10 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      ANDROIDSDK: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
