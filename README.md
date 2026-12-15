@@ -27,10 +27,10 @@ Interface desktop, modo terminal e interface web para celular.
 | Linux x64 | ✅ | ✅ |
 | Linux ARM64 (Raspberry Pi etc.) | ✅ | ✅ |
 | macOS | ✅ pelo código-fonte | ✅ |
-| Android (Termux) | ❌ (CustomTkinter é desktop) | ✅ |
+| Android | ✅ APK (Kivy, MP4/M4A) | ✅ Termux |
 | iOS | ❌ | ❌ |
 
-No celular Android, use o modo **web** ou **CLI** pelo Termux (veja abaixo).
+No Android o app desktop (CustomTkinter/Tk) não roda. Existem duas opções: o **APK** com interface Kivy ou o modo **web/CLI** pelo Termux (veja abaixo).
 
 ## Instalação
 
@@ -39,6 +39,17 @@ No celular Android, use o modo **web** ou **CLI** pelo Termux (veja abaixo).
 Baixe `VideoBaixador-Setup-<versao>-x64.exe` na página de [Releases](https://github.com/bernardoalvescaetano888-glitch/video-baixador/releases) e execute. O instalador cria atalhos no menu Iniciar e na área de trabalho.
 
 Na primeira execução, abra a aba **Motor & Atualizações** e clique em **Baixar / Atualizar FFmpeg** caso o FFmpeg não esteja instalado.
+
+### Android (APK)
+
+Baixe `videobaixador-<versao>-arm64-v8a-debug.apk` em [Releases](https://github.com/bernardoalvescaetano888-glitch/video-baixador/releases) e instale (é preciso permitir "instalar apps desconhecidos").
+
+O APK usa uma interface própria em Kivy e embute o yt-dlp. Limitações em relação ao app desktop:
+
+- Sem FFmpeg no APK: o vídeo é salvo em MP4 (arquivo único) e o áudio em **M4A** (não MP3).
+- O arquivo é enviado para a pasta **Downloads** do Android (ou fica na pasta do app se o Android bloquear).
+
+O APK é gerado pelo workflow [`android.yml`](.github/workflows/android.yml) (Buildozer + python-for-android) e anexado às releases.
 
 ### Linux (x64 ou ARM64)
 
@@ -129,7 +140,7 @@ python main.py --cli "https://..." -a -q 192
 
 Para salvar na pasta compartilhada do celular, rode `termux-setup-storage` uma vez e use `-o /sdcard/Download`.
 
-> A interface CustomTkinter não roda no Android; no celular use os modos `--web` ou `--cli`.
+> A interface CustomTkinter não roda no Android; no celular use o APK, ou os modos `--web` / `--cli` no Termux.
 
 ## FFmpeg
 
@@ -191,6 +202,8 @@ O workflow [`.github/workflows/build.yml`](.github/workflows/build.yml) gera:
 - Windows x64: EXE + instalador Inno Setup
 - Linux x64 e Linux ARM64: binário PyInstaller empacotado em `.tar.gz`
 
+O workflow [`.github/workflows/android.yml`](.github/workflows/android.yml) gera o APK Android com Buildozer (ou use `workflow_dispatch` para compilar sob demanda).
+
 Empurrando uma tag `v*` os artefatos são publicados automaticamente em Releases:
 
 ```bash
@@ -212,6 +225,9 @@ VideoBaixador/
 │   ├── config.py            # preferências persistidas
 │   └── utils.py             # formatação de tamanho/tempo
 ├── tests/                   # testes com unittest
+├── mobile/                  # app Android (Kivy + Buildozer)
+│   ├── main.py
+│   └── buildozer.spec
 ├── tools/make_icon.py       # gera assets/icon.png e icon.ico
 ├── packaging/              # .desktop e instalador Linux
 ├── assets/                  # ícones

@@ -1,0 +1,71 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: ["mobile/**", ".github/workflows/android.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Dependências do sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool \
+            pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake \
+            libffi-dev libssl-dev
+
+      - name: Ferramentas de build
+        run: |
+          python -m pip install --upgrade pip
+          pip install buildozer cython
+
+      - name: Embutir yt-dlp (sem dependências)
+        run: |
+          pip download yt-dlp --no-deps -d "$RUNNER_TEMP/wheels"
+          mkdir -p mobile/vendor
+          python - <<'EOF'
+          import glob, os, zipfile
+          wheel = glob.glob(os.path.join(os.environ["RUNNER_TEMP"], "wheels", "yt_dlp-*.whl"))[0]
+          zipfile.ZipFile(wheel).extractall("mobile/vendor")
+          print("yt-dlp embutido:", wheel)
+          EOF
+
+      - name: Cache do Buildozer
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.buildozer
+            mobile/.buildozer
+          key: buildozer-${{ hashFiles('mobile/buildozer.spec') }}-${{ github.run_id }}
+          restore-keys: |
+            buildozer-${{ hashFiles('mobile/buildozer.spec') }}-
+
+      - name: Gerar APK
+        run: |
+          cd mobile
+          buildozer -v android debug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: mobile/bin/*.apk
+          if-no-files-found: error
+
+      - name: Anexar APK à release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: mobile/bin/*.apk

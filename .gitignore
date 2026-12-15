@@ -5,7 +5,13 @@ __pycache__/
 bin/
 build/
 dist/
-*.spec
 downloads/
 .vscode/
 .idea/
+
+# Android / Buildozer
+mobile/vendor/
+mobile/.buildozer/
+mobile/bin/
+mobile/*.apk
+mobile/*.aab
